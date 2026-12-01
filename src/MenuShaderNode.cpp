@@ -17,6 +17,7 @@ MenuShaderNode* MenuShaderNode::create(MenuGameLayer* gameLayer) {
 
 bool MenuShaderNode::init(MenuGameLayer* gameLayer) {
     if (!CCNode::init()) {
+        log::error("[MenuGameShaders] MenuShaderNode::init CCNode::init failed");
         return false;
     }
 
@@ -26,10 +27,17 @@ bool MenuShaderNode::init(MenuGameLayer* gameLayer) {
     ShaderManager::get()->compile();
     AudioManager::get()->attach();
 
+    log::info("[MenuGameShaders] MenuShaderNode::init OK | gameLayer={} program={}",
+        static_cast<void*>(m_gameLayer),
+        static_cast<void*>(ShaderManager::get()->getProgram()));
+
     return true;
 }
 
 void MenuShaderNode::cleanupResources() {
+    log::info("[MenuGameShaders] MenuShaderNode::cleanupResources | gameLayer={} rt={}",
+        static_cast<void*>(m_gameLayer),
+        static_cast<void*>(m_renderTexture.data()));
     if (m_gameLayer) {
         m_gameLayer->setVisible(true);
     }
@@ -40,12 +48,14 @@ void MenuShaderNode::cleanupResources() {
 }
 
 void MenuShaderNode::onExit() {
+    log::info("[MenuGameShaders] MenuShaderNode::onExit");
     CCNode::onExit();
     this->cleanupResources();
     m_gameLayer = nullptr;
 }
 
 MenuShaderNode::~MenuShaderNode() {
+    log::info("[MenuGameShaders] ~MenuShaderNode");
     this->cleanupResources();
     m_gameLayer = nullptr;
 }
@@ -119,6 +129,8 @@ void MenuShaderNode::visit() {
 
     // Recreate CCRenderTexture if size changed or OpenGL context reset
     if (!rtValid) {
+        log::info("[MenuGameShaders] Creating CCRenderTexture | geometryChanged={} win=({:.0f}x{:.0f}) frame=({:.0f}x{:.0f})",
+            geometryChanged, winSize.width, winSize.height, frameSize.width, frameSize.height);
         m_renderTexture = nullptr;
         m_renderSize = winSize;
         m_frameSize = frameSize;
@@ -132,6 +144,11 @@ void MenuShaderNode::visit() {
                     sprite->setAnchorPoint({ 0.0f, 0.0f });
                     sprite->setTextureRect(cocos2d::CCRect(0.0f, 0.0f, winSize.width, winSize.height));
                 }
+                log::info("[MenuGameShaders] CCRenderTexture created OK | fbo={} sprite={}",
+                    m_renderTexture->m_uFBO, static_cast<void*>(sprite));
+            } else {
+                log::error("[MenuGameShaders] CCRenderTexture::create({:.0f}, {:.0f}) returned nullptr!",
+                    winSize.width, winSize.height);
             }
         }
     }

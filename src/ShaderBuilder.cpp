@@ -131,7 +131,12 @@ bool ShaderBuilderSettingNode::init(std::shared_ptr<ShaderBuilderSetting> const&
 }
 
 void ShaderBuilderSettingNode::onOpen(CCObject*) {
-    ShaderBuilderPopup::create()->show();
+    log::info("[MenuGameShaders] Opening ShaderBuilderPopup from settings");
+    if (auto popup = ShaderBuilderPopup::create()) {
+        popup->show();
+    } else {
+        log::error("[MenuGameShaders] ShaderBuilderPopup::create() returned nullptr!");
+    }
 }
 
 ShaderBuilderSettingNode* ShaderBuilderSettingNode::create(
@@ -162,6 +167,7 @@ ShaderPreviewNode* ShaderPreviewNode::create(cocos2d::CCSize const& size) {
 
 bool ShaderPreviewNode::init(cocos2d::CCSize const& size) {
     if (!CCNode::init()) {
+        log::error("[MenuGameShaders] ShaderPreviewNode::init CCNode::init failed");
         return false;
     }
 
@@ -176,8 +182,11 @@ bool ShaderPreviewNode::init(cocos2d::CCSize const& size) {
     // tints this texture every frame with live beat & audio reaction.
     m_pattern = CCRenderTexture::create(size.width, size.height);
     if (!m_pattern) {
+        log::error("[MenuGameShaders] ShaderPreviewNode CCRenderTexture::create({:.0f}x{:.0f}) failed!", size.width, size.height);
         return false;
     }
+    log::info("[MenuGameShaders] ShaderPreviewNode::init OK ({:.0f}x{:.0f}) program={}",
+        size.width, size.height, static_cast<void*>(ShaderManager::get()->getProgram()));
 
     auto content = CCNode::create();
     content->setContentSize(size);
@@ -276,7 +285,9 @@ ShaderBuilderPopup* ShaderBuilderPopup::create() {
 }
 
 bool ShaderBuilderPopup::init() {
+    log::info("[MenuGameShaders] ShaderBuilderPopup::init START");
     if (!Popup::init(400.f, 295.f)) {
+        log::error("[MenuGameShaders] ShaderBuilderPopup::init Popup::init failed");
         return false;
     }
 
@@ -313,6 +324,7 @@ bool ShaderBuilderPopup::init() {
 
     this->buildControls();
     handleTouchPriority(this);
+    log::info("[MenuGameShaders] ShaderBuilderPopup::init OK | sliders={} toggles={}", m_sliderRows.size(), m_toggleRows.size());
 
     return true;
 }
